@@ -44,7 +44,13 @@ SEARCH_SPACES: dict[str, dict[str, Any]] = {
         "n_estimators": ("int", 100, 500),
         "max_depth": ("int", 5, 30),
         "min_samples_split": ("int", 2, 10),
+        "min_samples_leaf": ("int", 1, 20),
         "max_features": (["sqrt", "log2"]),
+        "class_weight": ["balanced", None],
+    },
+    "svm": {
+        "C": ("loguniform", 0.1, 100.0),
+        "gamma": ("loguniform", 1e-3, 1.0),
     },
     "xgboost": {
         "max_depth": ("int", 3, 10),
@@ -89,11 +95,14 @@ def _suggest(trial: Any, name: str, spec: Any) -> Any:
 
 
 def optimize_hyperparameters(model_name: str, X: pd.DataFrame, y: pd.Series,
-                             n_trials: int = 40, cv: int = 5
+                             n_trials: int = 40, cv: int = 5,
+                             scoring: str = "roc_auc"
                              ) -> dict[str, Any]:
     """Tune ``model_name`` and return best params, score, and training time.
 
-    Uses Optuna when installed; otherwise falls back to RandomizedSearchCV.
+    Uses Optuna when available; otherwise falls back to ``RandomizedSearchCV`` (sklearn).
+    The ``scoring`` parameter selects the optimization metric for cross-validation
+    (``"roc_auc"`` or ``"accuracy"``).
     """
     import time
 
@@ -111,7 +120,7 @@ def optimize_hyperparameters(model_name: str, X: pd.DataFrame, y: pd.Series,
         return _optimize_optuna(model_name, X, y, space, n_trials, skf)
     except ImportError:
         logger.info("Optuna unavailable; using RandomizedSearchCV for %s.", model_name)
-        return _optimize_randomized(model_name, X, y, space, n_trials, skf, start)
+        return _optimize_randomized(model_name, X, y, space, n_trials, skf, start, scoring)
 
 
 def _optimize_optuna(model_name: str, X, y, space, n_trials, skf) -> dict[str, Any]:
@@ -145,7 +154,7 @@ def _optimize_optuna(model_name: str, X, y, space, n_trials, skf) -> dict[str, A
     }
 
 
-def _optimize_randomized(model_name: str, X, y, space, n_trials, skf, start) -> dict[str, Any]:
+def _optimize_randomized(model_name: str, X, y, space, n_trials, skf, start, scoring: str = "roc_auc") -> dict[str, Any]:
     import time
 
     trainer = ModelTrainer(model_name=model_name)
@@ -162,11 +171,11 @@ def _optimize_randomized(model_name: str, X, y, space, n_trials, skf, start) -> 
             param_dist[name] = np.logspace(np.log10(spec[1]), np.log10(spec[2]), 10)
     search = RandomizedSearchCV(
         base, param_distributions=param_dist, n_iter=min(n_trials, 30),
-        scoring="roc_auc", cv=skf, n_jobs=-1, random_state=RANDOM_SEED,
+        scoring=scoring, cv=skf, n_jobs=-1, random_state=RANDOM_SEED,
     )
     search.fit(X, y)
     elapsed = time.perf_counter() - start
-    logger.info("RandomizedSearchCV(%s): best ROC AUC=%.4f", model_name, search.best_score_)
+    logger.info("RandomizedSearchCV(%s): best %s=%.4f", model_name, scoring, search.best_score_)
     return {
         "best_params": search.best_params_,
         "best_score": float(search.best_score_),

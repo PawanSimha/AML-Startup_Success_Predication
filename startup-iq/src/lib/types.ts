@@ -83,6 +83,20 @@ export interface ModelInfo {
     f1: number;
     accuracy: number;
   };
+  baselineMetrics?: {
+    accuracy: number;
+    roc_auc: number;
+    f1: number;
+  };
+  tunedMetrics?: {
+    accuracy: number;
+    roc_auc: number;
+    f1: number;
+  };
+  bestParams?: Record<string, unknown>;
+  hpoTrials?: number;
+  hpoTimeSeconds?: number;
+  tuningImproved?: boolean;
   training_time: number;
 }
 

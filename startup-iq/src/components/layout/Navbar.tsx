@@ -32,6 +32,7 @@ const navLinks = [
   { href: "/insights", label: "ML Diagnostics" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/model", label: "Model" },
+  { href: "/tuning-history", label: "Tuning History" },
   { href: "/api-docs", label: "API" },
 ];
 

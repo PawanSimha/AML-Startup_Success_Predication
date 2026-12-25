@@ -57,6 +57,7 @@ SUPPORTED_MODELS: tuple[str, ...] = (
     "xgboost",
     "lightgbm",
     "catboost",
+    "svm",
 )
 
 # Human-readable display names for reporting.
@@ -67,6 +68,7 @@ MODEL_DISPLAY_NAMES: dict[str, str] = {
     "xgboost": "XGBoost",
     "lightgbm": "LightGBM",
     "catboost": "CatBoost",
+    "svm": "Support Vector Machine",
 }
 
 # Models with native tree-based SHAP explainers.

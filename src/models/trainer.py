@@ -96,6 +96,13 @@ class ModelTrainer:
                           random_state=seed, n_jobs=-1, class_weight="balanced",
                           verbose=-1)
             return LGBMClassifier(**{**params, **overrides})
+        if self.model_name == "svm":
+            from sklearn.svm import SVC
+
+            params = dict(kernel="rbf", C=1.0, gamma="scale",
+                          probability=True, class_weight="balanced",
+                          random_state=seed)
+            return SVC(**{**params, **overrides})
         if self.model_name == "catboost":
             from catboost import CatBoostClassifier
 

@@ -46,6 +46,7 @@ TESTS_DIR: Path = PROJECT_ROOT / "tests"
 # Reports produced during the data-understanding / preparation phase.
 REPORTS_DIR: Path = PROJECT_ROOT / "reports"
 REPORTS_DATA_PROFILE_DIR: Path = REPORTS_DIR / "data_profile"
+REPORTS_EXPERIMENTS_DIR: Path = REPORTS_DIR / "experiments"
 REPORTS_FIGURES_DIR: Path = REPORTS_DIR / "figures"
 REPORTS_FEATURE_SELECTION_DIR: Path = REPORTS_DIR / "feature_selection"
 REPORTS_VALIDATION_DIR: Path = REPORTS_DIR / "validation"
