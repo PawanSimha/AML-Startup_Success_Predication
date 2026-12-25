@@ -62,11 +62,11 @@ def save_report_json(path: Path, data: dict) -> None:
         "|---|---|---|---|---|---|---|",
     ]
     for mdl in data["models"]:
-        row = mdl["metrics"]
+        row = mdl["baseline_metrics"]
         lines.append(
             f"| {mdl['name']} | {row['accuracy']:.4f} | {row['roc_auc']:.4f} | "
             f"{row['f1']:.4f} | {row['balanced_accuracy']:.4f} | {row['mcc']:.4f} | "
-            f"{row['training_time']:.2f} |"
+            f"{mdl['hpo_time']:.2f} |"
         )
     lines.append("")
     lines.append("## Tuning Improvements")
