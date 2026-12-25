@@ -1,0 +1,48 @@
+{
+  "global_importance": {
+    "funding_total_usd": 0.66564,
+    "company_age_years": 0.407454,
+    "primary_category": 0.342107,
+    "region": 0.302402,
+    "funding_duration_days": 0.190664,
+    "state_code": 0.159478,
+    "time_to_first_funding_days": 0.156603,
+    "avg_funding_per_round": 0.152899,
+    "funding_frequency": 0.100727,
+    "country_code": 0.098892,
+    "funding_rounds": 0.0436,
+    "funding_duration_years": 0.0,
+    "funding_total_log": 0.0,
+    "funding_rounds_log": 0.0,
+    "funding_stage": 0.0
+  },
+  "top_positive_factors": [
+    "time_to_first_funding_days",
+    "funding_duration_days",
+    "funding_frequency",
+    "primary_category",
+    "country_code"
+  ],
+  "top_negative_factors": [
+    "avg_funding_per_round",
+    "company_age_years",
+    "state_code"
+  ],
+  "sample_local_shap": {
+    "funding_total_usd": -0.252441,
+    "funding_rounds": -0.010755,
+    "company_age_years": -0.05387,
+    "time_to_first_funding_days": -0.018546,
+    "funding_duration_days": -0.130274,
+    "funding_duration_years": 0.0,
+    "avg_funding_per_round": 0.115656,
+    "funding_frequency": 0.259392,
+    "funding_total_log": 0.0,
+    "funding_rounds_log": 0.0,
+    "funding_stage": 0.0,
+    "country_code": 0.016311,
+    "state_code": -0.013971,
+    "region": 0.532638,
+    "primary_category": 0.030194
+  }
+}

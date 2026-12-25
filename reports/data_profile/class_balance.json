@@ -1,0 +1,18 @@
+{
+  "operating": {
+    "count": 53034,
+    "pct": 79.909
+  },
+  "closed": {
+    "count": 6238,
+    "pct": 9.399
+  },
+  "acquired": {
+    "count": 5549,
+    "pct": 8.361
+  },
+  "ipo": {
+    "count": 1547,
+    "pct": 2.331
+  }
+}

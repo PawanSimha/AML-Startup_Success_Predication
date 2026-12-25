@@ -1,0 +1,132 @@
+{
+  "n_rows": 66368,
+  "n_cols": 14,
+  "columns": [
+    "permalink",
+    "name",
+    "homepage_url",
+    "category_list",
+    "funding_total_usd",
+    "status",
+    "country_code",
+    "state_code",
+    "region",
+    "city",
+    "funding_rounds",
+    "founded_at",
+    "first_funding_at",
+    "last_funding_at"
+  ],
+  "dtypes": {
+    "permalink": "object",
+    "name": "object",
+    "homepage_url": "object",
+    "category_list": "object",
+    "funding_total_usd": "object",
+    "status": "object",
+    "country_code": "object",
+    "state_code": "object",
+    "region": "object",
+    "city": "object",
+    "funding_rounds": "int64",
+    "founded_at": "object",
+    "first_funding_at": "object",
+    "last_funding_at": "object"
+  },
+  "missing_counts": {
+    "permalink": 0,
+    "name": 1,
+    "homepage_url": 5058,
+    "category_list": 3148,
+    "funding_total_usd": 0,
+    "status": 0,
+    "country_code": 6958,
+    "state_code": 8547,
+    "region": 8030,
+    "city": 8028,
+    "funding_rounds": 0,
+    "founded_at": 15221,
+    "first_funding_at": 24,
+    "last_funding_at": 0
+  },
+  "missing_pct": {
+    "permalink": 0.0,
+    "name": 0.002,
+    "homepage_url": 7.621,
+    "category_list": 4.743,
+    "funding_total_usd": 0.0,
+    "status": 0.0,
+    "country_code": 10.484,
+    "state_code": 12.878,
+    "region": 12.099,
+    "city": 12.096,
+    "funding_rounds": 0.0,
+    "founded_at": 22.934,
+    "first_funding_at": 0.036,
+    "last_funding_at": 0.0
+  },
+  "duplicate_rows": 0,
+  "memory_usage_mb": 58.316,
+  "unique_counts": {
+    "permalink": 66368,
+    "name": 66103,
+    "homepage_url": 61192,
+    "category_list": 27297,
+    "funding_total_usd": 18896,
+    "status": 4,
+    "country_code": 138,
+    "state_code": 312,
+    "region": 1093,
+    "city": 5112,
+    "funding_rounds": 19,
+    "founded_at": 3979,
+    "first_funding_at": 4818,
+    "last_funding_at": 4518
+  },
+  "constant_columns": [],
+  "identifier_columns": [
+    "permalink",
+    "name",
+    "homepage_url"
+  ],
+  "target_candidates": [
+    "status"
+  ],
+  "numeric_columns": [
+    "funding_rounds"
+  ],
+  "categorical_columns": [
+    "category_list",
+    "funding_total_usd",
+    "country_code",
+    "state_code",
+    "region",
+    "city"
+  ],
+  "date_columns": [
+    "founded_at",
+    "first_funding_at",
+    "last_funding_at"
+  ],
+  "boolean_columns": [],
+  "numeric_summary": {
+    "funding_rounds": {
+      "min": 1.0,
+      "max": 19.0,
+      "mean": 1.7325,
+      "std": 1.3603,
+      "median": 1.0,
+      "q25": 1.0,
+      "q75": 2.0,
+      "skew": 3.0452
+    }
+  },
+  "target_value_counts": {
+    "status": {
+      "operating": 53034,
+      "closed": 6238,
+      "acquired": 5549,
+      "ipo": 1547
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "n_rows": 66368,
+  "summary": {
+    "total": 14,
+    "errors": 2,
+    "warnings": 12,
+    "info": 0
+  },
+  "findings": [
+    {
+      "check": "missing",
+      "column": "name",
+      "count": 1,
+      "severity": "warning",
+      "detail": "0.0% missing"
+    },
+    {
+      "check": "missing",
+      "column": "homepage_url",
+      "count": 5058,
+      "severity": "warning",
+      "detail": "7.6% missing"
+    },
+    {
+      "check": "missing",
+      "column": "category_list",
+      "count": 3148,
+      "severity": "warning",
+      "detail": "4.7% missing"
+    },
+    {
+      "check": "missing",
+      "column": "country_code",
+      "count": 6958,
+      "severity": "warning",
+      "detail": "10.5% missing"
+    },
+    {
+      "check": "missing",
+      "column": "state_code",
+      "count": 8547,
+      "severity": "warning",
+      "detail": "12.9% missing"
+    },
+    {
+      "check": "missing",
+      "column": "region",
+      "count": 8030,
+      "severity": "warning",
+      "detail": "12.1% missing"
+    },
+    {
+      "check": "missing",
+      "column": "city",
+      "count": 8028,
+      "severity": "warning",
+      "detail": "12.1% missing"
+    },
+    {
+      "check": "missing",
+      "column": "founded_at",
+      "count": 15221,
+      "severity": "warning",
+      "detail": "22.9% missing"
+    },
+    {
+      "check": "missing",
+      "column": "first_funding_at",
+      "count": 24,
+      "severity": "warning",
+      "detail": "0.0% missing"
+    },
+    {
+      "check": "impossible_date",
+      "column": "founded_at",
+      "count": 3,
+      "severity": "error",
+      "detail": "3 dates beyond current year 2026"
+    },
+    {
+      "check": "impossible_date",
+      "column": "founded_at",
+      "count": 105,
+      "severity": "warning",
+      "detail": "105 dates before 1900"
+    },
+    {
+      "check": "impossible_date",
+      "column": "last_funding_at",
+      "count": 2,
+      "severity": "error",
+      "detail": "2 dates beyond current year 2026"
+    },
+    {
+      "check": "outlier",
+      "column": "funding_total_usd",
+      "count": 4869,
+      "severity": "warning",
+      "detail": "4869 IQR(k=3.0) outliers outside [-28657506, 38993130]"
+    },
+    {
+      "check": "outlier",
+      "column": "funding_rounds",
+      "count": 1730,
+      "severity": "warning",
+      "detail": "1730 IQR(k=3.0) outliers outside [-2, 5]"
+    }
+  ]
+}

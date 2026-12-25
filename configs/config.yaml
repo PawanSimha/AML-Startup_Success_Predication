@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Startup Success Prediction System - Project Configuration
+# ---------------------------------------------------------------------------
+# This file is the single source of truth for runtime configuration.
+# Environment variables (from .env) take precedence where applicable.
+
+data:
+  raw_dir: "datasets/raw"
+  processed_dir: "datasets/processed"
+  test_size: 0.2
+  val_size: 0.1
+  stratify: true
+  target:
+    source_column: "status"
+    derived_column: "success"
+    success_labels: ["acquired", "ipo"]
+    failure_labels: ["closed"]
+    drop_labels: ["operating"]
+  features:
+    numeric_features: ["funding_total_usd", "funding_rounds"]
+    categorical_features: ["category_list", "country_code", "state_code", "region"]
+    date_features: ["founded_at", "first_funding_at", "last_funding_at"]
+    ignored_columns: ["permalink", "name", "homepage_url", "city", "status"]
+    engineered_features: ["company_age_years", "time_to_first_funding_days", "funding_duration_days", "funding_duration_years", "avg_funding_per_round", "funding_frequency", "funding_total_log", "funding_rounds_log", "funding_stage"]
+    split_scheme: "80-20"
+
+model:
+  primary_model: "xgboost"
+  primary_metric: "roc_auc"
+  metric_mode: "max"
+  random_seed: 42
+  cv_folds: 5
+  hpo_trials: 15
+  hpo_top_n: 2
+
+tracking:
+  tracking_uri: "mlruns"
+  experiment_name: "startup_success_prediction"
+  run_name: "baseline_run"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true

@@ -1,0 +1,76 @@
+{
+  "train_shape": [
+    10667,
+    20
+  ],
+  "test_shape": [
+    2667,
+    20
+  ],
+  "train_columns": [
+    "category_list",
+    "funding_total_usd",
+    "country_code",
+    "state_code",
+    "region",
+    "funding_rounds",
+    "founded_at",
+    "first_funding_at",
+    "last_funding_at",
+    "primary_category",
+    "success",
+    "company_age_years",
+    "time_to_first_funding_days",
+    "funding_duration_days",
+    "funding_duration_years",
+    "avg_funding_per_round",
+    "funding_frequency",
+    "funding_total_log",
+    "funding_rounds_log",
+    "funding_stage"
+  ],
+  "test_columns": [
+    "category_list",
+    "funding_total_usd",
+    "country_code",
+    "state_code",
+    "region",
+    "funding_rounds",
+    "founded_at",
+    "first_funding_at",
+    "last_funding_at",
+    "primary_category",
+    "success",
+    "company_age_years",
+    "time_to_first_funding_days",
+    "funding_duration_days",
+    "funding_duration_years",
+    "avg_funding_per_round",
+    "funding_frequency",
+    "funding_total_log",
+    "funding_rounds_log",
+    "funding_stage"
+  ],
+  "columns_match": true,
+  "train_class_balance": {
+    "1": 5677,
+    "0": 4990
+  },
+  "test_class_balance": {
+    "1": 1419,
+    "0": 1248
+  },
+  "target_values_train": [
+    0,
+    1
+  ],
+  "target_values_test": [
+    0,
+    1
+  ],
+  "missing_in_train": 4,
+  "missing_in_test": 4,
+  "leakage_detected": false,
+  "identical_feature_rows_across_splits": 68,
+  "note": "Splits are disjoint by construction; identical feature vectors are coincidental, not leakage."
+}

@@ -1,0 +1,17 @@
+{
+  "funding_total_usd": 0.66564,
+  "company_age_years": 0.407454,
+  "primary_category": 0.342107,
+  "region": 0.302402,
+  "funding_duration_days": 0.190664,
+  "state_code": 0.159478,
+  "time_to_first_funding_days": 0.156603,
+  "avg_funding_per_round": 0.152899,
+  "funding_frequency": 0.100727,
+  "country_code": 0.098892,
+  "funding_rounds": 0.0436,
+  "funding_duration_years": 0.0,
+  "funding_total_log": 0.0,
+  "funding_rounds_log": 0.0,
+  "funding_stage": 0.0
+}

@@ -1,0 +1,23 @@
+{
+  "name": "StartupIQ",
+  "short_name": "StartupIQ",
+  "description": "AI-powered startup success prediction with explainable intelligence.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/images/StartupIQ-Light.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/StartupIQ-Dark.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

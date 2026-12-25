@@ -1,0 +1,44 @@
+{
+  "success_probability": 0.08472222089767456,
+  "shap_values": {
+    "funding_total_usd": -2.755226,
+    "funding_rounds": -0.028892,
+    "company_age_years": -0.242675,
+    "time_to_first_funding_days": -0.102992,
+    "funding_duration_days": 0.15628,
+    "funding_duration_years": 0.0,
+    "avg_funding_per_round": -0.000585,
+    "funding_frequency": 0.299617,
+    "funding_total_log": 0.0,
+    "funding_rounds_log": 0.0,
+    "funding_stage": 0.0,
+    "country_code": 0.184214,
+    "state_code": -0.153886,
+    "region": -0.161951,
+    "primary_category": 0.290356
+  },
+  "intelligence": {
+    "success_probability": 0.0847,
+    "prediction": "Likely to Fail",
+    "confidence": "High",
+    "startup_health_score": 30,
+    "investor_risk_score": 70,
+    "top_positive_factors": [
+      "funding_frequency",
+      "primary_category",
+      "country_code"
+    ],
+    "top_risk_factors": [
+      "region",
+      "company_age_years",
+      "funding_total_usd"
+    ],
+    "industry_benchmark": 0.5322,
+    "funding_assessment": "Adequately funded relative to peers.",
+    "recommendations": [
+      "Strengthen the balance sheet before the next round.",
+      "Demonstrate traction to offset the longer time-to-exit.",
+      "Target higher-success geographies or expand market reach."
+    ]
+  }
+}
