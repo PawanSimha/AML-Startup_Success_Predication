@@ -24,8 +24,8 @@ import { ArrowRight, Sparkles, BarChart3, Shield } from "lucide-react";
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 
 const stats = [
-  { label: "Accuracy", value: 76.78, decimals: 2, suffix: "%" },
-  { label: "ROC-AUC", value: 0.8335, decimals: 4, prefix: "" },
+  { label: "Accuracy", value: 74.05, decimals: 2, suffix: "%" },
+  { label: "ROC-AUC", value: 0.8146, decimals: 4, prefix: "" },
   { label: "Model Families", value: 6, decimals: 0 },
   { label: "Startups", value: 13334, decimals: 0, suffix: "+" },
 ];
@@ -70,7 +70,7 @@ export function HeroSection() {
             className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
           >
             Explainable machine learning for startup success prediction. Our
-            tuned XGBoost classifier learns from funding, timing, geography, and
+            XGBoost classifier learns from funding, timing, geography, and
             industry signals, then pairs every probability estimate with SHAP
             feature attribution for transparent decisions.
           </motion.p>

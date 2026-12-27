@@ -26,7 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ChartTooltip } from "@/components/shared/ChartTooltip";
 import { SectionHeader } from "./SectionHeader";
 import {
-  STATUS_DISTRIBUTION, FEATURE_IMPORTANCE, FEATURE_ENGINEERING,
+  TARGET_DISTRIBUTION, FEATURE_IMPORTANCE, FEATURE_ENGINEERING,
 } from "@/lib/insights-data";
 
 const PALETTE = [
@@ -55,10 +55,10 @@ export function FeaturesTargetSection() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={STATUS_DISTRIBUTION} dataKey="value" nameKey="name"
+                    data={TARGET_DISTRIBUTION} dataKey="value" nameKey="name"
                     outerRadius={75} innerRadius={40} paddingAngle={2}
                   >
-                    {STATUS_DISTRIBUTION.map((_, i) => (
+                    {TARGET_DISTRIBUTION.map((_, i) => (
                       <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
                     ))}
                   </Pie>
@@ -67,7 +67,7 @@ export function FeaturesTargetSection() {
               </ResponsiveContainer>
             </div>
             <p className="text-[11px] text-muted-foreground text-center">
-              Target: success (acquired + ipo) vs failure (closed). Operating rows dropped.
+              Model target (13,334 rows): success 7,096 (acquired + ipo) vs failure 6,238 (closed). Operating rows dropped.
             </p>
           </CardContent>
         </Card>

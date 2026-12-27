@@ -105,7 +105,7 @@ export function DistributionsSection() {
 
             <Card>
               <CardContent className="p-4">
-                <p className="text-xs font-medium mb-3">Status Distribution</p>
+                <p className="text-xs font-medium mb-3">Raw Status Distribution (66,368 rows)</p>
                 <div className="h-[220px] flex items-center justify-center">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>

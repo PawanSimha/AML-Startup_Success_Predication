@@ -37,7 +37,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # Start the ML inference API
-uvicorn src.api.app:app --host 0.0.0.0 --port 8000`,
+uvicorn src.api.app:app --host 0.0.0.0 --port 5001`,
   },
   {
     title: "Frontend Setup",
@@ -51,7 +51,7 @@ npm install
 # Start the development server
 npm run dev
 
-# The app will be available at http://localhost:3000`,
+# The app will be available at http://localhost:5000`,
   },
   {
     title: "ML Training Pipeline",
@@ -73,7 +73,7 @@ python scripts/profile_performance.py`,
 docker build -t startupiq-api .
 
 # Run the container
-docker run -p 8000:8000 startupiq-api`,
+docker run -p 5001:5001 startupiq-api`,
   },
   {
     title: "Environment Variables",
@@ -85,7 +85,7 @@ STRUCTURED=true
 LOG_LEVEL=INFO
 
 # Frontend (.env.local)
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`,
+NEXT_PUBLIC_API_URL=http://127.0.0.1:5001`,
   },
 ];
 

@@ -175,11 +175,12 @@ app = FastAPI(
         "Report** including health score (0–100), risk score, top positive/negative "
         "factors, industry benchmark comparison, funding assessment, and actionable "
         "recommendations.\n\n"
-        "The production model is a tuned XGBoost classifier (ROC-AUC 0.8335, 76.78% "
-        "accuracy) selected after benchmarking 6 model families, Optuna hyperparameter "
-        "optimization over 5-fold stratified cross-validation, and MLflow-tracked "
-        "experiments. Predictions are explained via auto-routed SHAP feature "
-        "attribution. Input validation follows ISO 3166-1 Alpha-3 for country codes "
+        "The production model is an XGBoost classifier (ROC-AUC 0.8146, 74.05% "
+        "accuracy on the held-out test split). The training pipeline benchmarks "
+        "6 model families, supports Optuna hyperparameter optimization over "
+        "5-fold stratified cross-validation, and tracks experiments with MLflow. "
+        "Predictions are explained via auto-routed SHAP feature attribution. "
+        "Input validation follows ISO 3166-1 Alpha-3 for country codes "
         "and RFC 3339 for date formats."
     ),
     contact={"name": "Pawan Simha R", "url": "https://github.com/PawanSimha"},
@@ -195,7 +196,14 @@ app = FastAPI(
 
 register_exception_handlers(app)
 
-_cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,https://startupiq.vercel.app").split(",")
+_cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5000,http://127.0.0.1:5000,https://startupiq.vercel.app",
+    ).split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
@@ -302,7 +310,7 @@ def health() -> HealthResponse:
         model_loaded=loaded,
         model_name=pipe.model_name if pipe is not None else "",
         model_version=meta.get("model_version", ""),
-        training_date=meta.get("dataset_version", ""),
+        training_date=meta.get("training_date", ""),
         roc_auc=best.get("roc_auc", 0.0),
         version=_APP_VERSION,
         uptime_seconds=round(uptime, 1),

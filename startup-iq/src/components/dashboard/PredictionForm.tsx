@@ -48,14 +48,18 @@ import {
   ComboboxPositioner,
   ComboboxPopup,
   ComboboxEmpty,
+  ComboboxFilter,
 } from "@/components/ui/combobox"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import { format, parseISO } from "date-fns"
 import type { StartupFeatures } from "@/lib/types"
 
 const formSchema = z
   .object({
-    funding_total_usd: z.coerce.number().min(0, "Must be ≥ 0").max(10_000_000_000, "Must be ≤ $10B"),
+    funding_total_usd: z
+      .number({ error: "Enter a funding amount" })
+      .min(0, "Must be ≥ 0")
+      .max(10_000_000_000, "Must be ≤ $10B"),
     funding_rounds: z.coerce.number().int().min(1, "Minimum 1 round").max(20, "Must be ≤ 20"),
     country_code: z
       .string()
@@ -142,6 +146,15 @@ function FormLabel({
 export function PredictionForm({ onSubmit, loading }: PredictionFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [fundingFocused, setFundingFocused] = useState(false)
+  const [countryInput, setCountryInput] = useState("")
+  const countryFilter = ComboboxFilter()
+
+  const filteredCountries = useMemo(() => {
+    if (!countryInput) return countries
+    return countries.filter((c) =>
+      countryFilter.contains(c, countryInput, (item) => item.name)
+    )
+  }, [countryInput, countryFilter])
 
   useEffect(() => {
     setShowAdvanced(localStorage.getItem("startup-iq-advanced") === "true")
@@ -288,6 +301,10 @@ export function PredictionForm({ onSubmit, loading }: PredictionFormProps) {
                 <ComboboxRoot
                   value={countryCode}
                   onValueChange={(v) => setValue("country_code", (v as string) ?? "", { shouldValidate: true })}
+                  onInputValueChange={(v) => setCountryInput(v)}
+                  itemToStringLabel={(code) =>
+                    countries.find((c) => c.code === code)?.name ?? code
+                  }
                 >
                   <ComboboxInput
                     placeholder="Search countries..."
@@ -301,8 +318,8 @@ export function PredictionForm({ onSubmit, loading }: PredictionFormProps) {
                     <ComboboxPositioner>
                       <ComboboxPopup className="min-w-[var(--anchor-width)]">
                         <ComboboxList>
-                          {countries.length > 0 ? (
-                            countries.map((c) => (
+                          {filteredCountries.length > 0 ? (
+                            filteredCountries.map((c) => (
                               <ComboboxItem key={c.code} value={c.code}>
                                 <ComboboxItemIndicator />
                                 <span className="mr-2 text-base leading-none">{c.flag || "🏳"}</span>

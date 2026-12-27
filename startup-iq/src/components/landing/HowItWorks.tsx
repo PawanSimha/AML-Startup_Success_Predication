@@ -24,7 +24,7 @@ import { Database, Workflow, Cpu, BrainCircuit, BarChart3, Globe } from "lucide-
 const steps = [
   { icon: Database, label: "Data Ingestion", desc: "66K+ Crunchbase-style records" },
   { icon: Workflow, label: "Feature Pipeline", desc: "9 engineered + majority-vote selection" },
-  { icon: Cpu, label: "Model Search & HPO", desc: "6 families · Optuna-tuned XGBoost" },
+  { icon: Cpu, label: "Model Search & HPO", desc: "6 families · Optuna HPO" },
   { icon: BrainCircuit, label: "SHAP Explainer", desc: "Tree / Linear / Kernel routing" },
   { icon: BarChart3, label: "Scoring Engine", desc: "Health, risk & benchmarks" },
   { icon: Globe, label: "ML Serving", desc: "Typed FastAPI + MLOps probes" },

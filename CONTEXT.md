@@ -10,10 +10,10 @@
 
 The system is a two-tier ML application:
 
-- **Backend** (port 8000): Python 3.11 / FastAPI ML service
-- **Frontend** (port 3000): Next.js 16 / React 19 web app
+- **Backend** (port 5001): Python 3.11 / FastAPI ML service
+- **Frontend** (port 5000): Next.js 16 / React 19 web app
 
-The production model is a **tuned XGBoost classifier with ROC-AUC 0.8335**, trained on 13,334 historical startup outcomes, combined with SHAP explainability to produce transparent intelligence reports.
+The production model is an **XGBoost classifier with ROC-AUC 0.8146** (the deployed `best_model` artifact is byte-identical to the baseline `xgboost` model), trained on 13,334 historical startup outcomes, combined with SHAP explainability to produce transparent intelligence reports.
 
 ---
 
@@ -30,10 +30,10 @@ The production model is a **tuned XGBoost classifier with ROC-AUC 0.8335**, trai
 ### Best Model (Production)
 | Metric | Value |
 |--------|-------|
-| Algorithm | XGBoost (tuned) |
-| ROC-AUC | 0.8335 |
-| F1 | 0.778 |
-| Accuracy | 76.78% |
+| Algorithm | XGBoost (baseline artifact deployed as `best_model`) |
+| ROC-AUC | 0.8146 |
+| F1 | 0.7640 |
+| Accuracy | 74.05% |
 | Training time | 0.95s |
 | Artifact | `models/best_model/model.joblib` |
 
@@ -44,21 +44,23 @@ Sources: `models/metadata.json`, `reports/model_evaluation/best_model_report.md`
 `logistic_regression`, `decision_tree`, `random_forest`, `xgboost`, `lightgbm`, `catboost`, `xgboost_tuned`, `catboost_tuned`, `best_model`.
 
 - `models/metadata.json` contains the 6 baseline metrics + best metrics (NOT tuned entries).
-- Frontend model-comparison data lives in `startup-iq/src/lib/models-data.ts` (7 models) - the backend has no `/models/metadata.json` endpoint.
+- `models/best_model/model.joblib` is byte-identical to `models/xgboost/model.joblib`; `xgboost_tuned`/`catboost_tuned` are on disk but not wired into the pipeline.
+- Frontend model-comparison data lives in `startup-iq/src/lib/models-data.ts` (6 baseline models) - the backend has no `/models/metadata.json` endpoint. SVM/RF tuning results live in `startup-iq/src/lib/tuning-history-data.ts`, sourced from `reports/experiments/svm_rf_experiment.json`.
 
 ### Dataset
 | Stage | Rows | Detail |
 |-------|------|--------|
 | Raw | 66,368 | 14 columns, Crunchbase-style export |
-| Cleaned | 53,583 | After cleaning & feature engineering |
-| Modeling | 13,334 | Operating/censored dropped; success rate ~53.22% |
+| Cleaned | 13,334 | Operating/censored dropped; success 7,096 (53.2%) / failure 6,238 |
+| Featured | 13,334 × 20 | 9 engineered features added |
+| Split | 10,667 / 2,667 | Stratified 80-20 train/test (`datasets/processed/train.csv`, `test.csv`) |
 
 Raw CSV: `datasets/raw/big_startup_secsees_dataset.csv`. 14 columns: `permalink, name, homepage_url, category_list, status, country_code, state_code, region, city, funding_total_usd, funding_rounds, founded_at, first_funding_at, last_funding_at`.
 
 ### Features
 - **9 engineered features** from date/funding fields (company_age_years, time_to_first_funding_days, funding_duration_days, funding_duration_years, avg_funding_per_round, funding_frequency, funding_total_log, funding_rounds_log, funding_stage).
 - **15-feature model input** (`feature_order` in `artifacts/feature_metadata.json`); 14 features selected by majority vote across 5 techniques + `funding_stage`.
-- `feature_selector.pkl` says "15 selected features" in AGENTS.md (matches the 15-column model input).
+- `feature_selector.pkl` / `feature_metadata.json` `selected_features` list 14 selected features; `feature_order` adds `funding_stage` for 15 model inputs.
 - 5 selection techniques: correlation, variance threshold, mutual information, RFE (LR), tree importance (RF).
 
 ### Frontend Reference Data (verified counts)
@@ -122,7 +124,7 @@ StartupFeatures (JSON)
 
 ### Frontend Architecture
 - **Stack**: Next.js 16.2.10 (Turbopack), React 19.2.4, TypeScript, Tailwind v4, `@base-ui/react` v1.6 (NOT Radix), Zustand 5 (persist → localStorage), React Hook Form + Zod, Recharts 3.9, Framer Motion, Sonner. Fonts: Inter (`--font-sans`) + Geist Mono (`--font-geist-mono`) via `next/font/google` in `layout.tsx`.
-- **11 routes**: `/`, `/dashboard`, `/dashboard/[id]`, `/model`, `/insights`, `/history`, `/features`, `/about`, `/api-docs`, `/developers`, 404.
+- **12 routes**: `/`, `/dashboard`, `/dashboard/[id]`, `/model`, `/insights`, `/history`, `/tuning-history`, `/features`, `/about`, `/api-docs`, `/developers`, 404.
 - **Positioning**: public-facing copy frames StartupIQ as an **advanced, production-grade ML system** (feature engineering, multi-model benchmarking, Optuna HPO, 5-fold CV, MLflow, SHAP, MLOps serving) - avoid "data science project" / analytics framing.
 - **Nav labels**: `/insights` is labelled **ML Diagnostics** (page title "ML Data Diagnostics"); `/model` includes a "Training & Evaluation Protocol" panel.
 - **State**: history store caps at 100 `PredictionRecord[]` in localStorage key `startup-iq-history`.
@@ -138,6 +140,7 @@ StartupFeatures (JSON)
 | `/model` | Static `models-data.ts` + training protocol panel | No |
 | `/insights` | Static `insights-data.ts` (ML data diagnostics) | No |
 | `/history` | Zustand store | No |
+| `/tuning-history` | Static `tuning-history-data.ts` (SVM/RF experiment) | No |
 | `/features`, `/about`, `/api-docs`, `/developers` | Hardcoded | No |
 
 ---
@@ -152,14 +155,14 @@ StartupFeatures (JSON)
 
 ### Environment
 - Copy `.env.example` → `.env` (17 keys incl. `CORS_ORIGINS`, `STRUCTURED`, `NEXT_PUBLIC_API_URL`).
-- CORS default: `localhost:3000` + `startupiq.vercel.app`.
+- CORS default: `http://localhost:5000`, `http://127.0.0.1:5000` + `https://startupiq.vercel.app`.
 
 ### Docker / Render
-- `Dockerfile`: python:3.11-slim, non-root user, port 8000.
+- `Dockerfile`: python:3.11-slim, non-root user, port 5001.
 - `.dockerignore` excludes `.venv`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.mlflow`, `logs`, `reports/figures`, `notebooks`, `.git`, `.env`, `.gitignore`. **Datasets are NOT excluded** - models & artifacts ship in the image (blanket `.joblib`/`.pkl` exclusion was removed).
 
 ### Launcher
-`StartupIQ.bat` opens backend + frontend in the **same window** (both via `start /B`), launches browser at `localhost:3000`. Uses `.venv\Scripts\python.exe -m uvicorn` directly. Was removed during the Jul 2026 repo cleanup, then **recreated + verified Aug 2026** (both servers start, `/health` returns ok).
+`StartupIQ.bat` opens backend + frontend in the **same window** (both via `start /B`), launches browser at `localhost:5000`. Uses `.venv\Scripts\python.exe -m uvicorn` directly. Was removed during the Jul 2026 repo cleanup, then **recreated + verified Aug 2026** (both servers start, `/health` returns ok).
 
 ---
 
@@ -173,10 +176,10 @@ StartupFeatures (JSON)
 | `reports/validation/` | validation_report.json, validation_report.md |
 | `reports/model_evaluation/` | model_comparison.csv, best_model_report.md, data_verification.json, 32 figures |
 | `reports/shap/` | 3 JSON + 3 figures |
-| `reports/` | EDA.md (data diagnostics), performance.md, model_audit.md |
+| `reports/` | EDA.md (data diagnostics), performance.md, model_audit.md, `experiments/svm_rf_experiment.{json,md}` |
 | `models/` | 9 model dirs + metadata.json |
 | `artifacts/` | 6 inference artifacts |
-| `scripts/` | 7 scripts (complete_pipeline, run_data_prep, run_training, audit_model, profile_performance, test_api_smoke, etc.) |
+| `scripts/` | 8 scripts (run.py, complete_pipeline, run_data_prep, run_training, audit_model, profile_performance, run_svm_rf_experiment, test_api_smoke) |
 
 ---
 
@@ -191,4 +194,4 @@ StartupFeatures (JSON)
 - **Do NOT edit `insights-data.ts`** numbers - values derived from real `reports/` data diagnostics artifacts.
 - **Python 3.11 only** - do not change.
 - **No CI/CD, no pre-commit hooks, no frontend tests.** Lint: eslint (frontend) / flake8 → mypy (backend).
-- **Known correct values** (avoid regressing in future edits): 249 countries, 474 categories, 474 industry rates, 15 insights figures, 3 SHAP figures, 9 model files, 63 tests, 6 endpoints, 15 feature model input, 13,334 modeling rows.
+- **Known correct values** (avoid regressing in future edits): 249 countries, 474 categories, 474 industry rates, 15 insights figures, 3 SHAP figures, 9 model files, 63 tests, 6 endpoints, 15 feature model input (14 selected + `funding_stage`), 13,334 modeling rows (10,667 train / 2,667 test), deployed model ROC-AUC 0.8146 / accuracy 74.05%, 12 frontend routes.

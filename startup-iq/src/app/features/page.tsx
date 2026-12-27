@@ -53,7 +53,7 @@ const features = [
     details: [
       "Logistic Regression → CatBoost",
       "ROC-AUC, F1, accuracy, PR-AUC & log loss",
-      "Tuned XGBoost selected at 0.8335 ROC-AUC",
+      "XGBoost production model at 0.8146 ROC-AUC",
     ],
   },
   {

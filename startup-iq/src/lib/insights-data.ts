@@ -32,19 +32,19 @@ export const DATASET_OVERVIEW: InsightStat[] = [
   { label: "Dataset Source", value: "Crunchbase-style startup funding records" },
   { label: "Machine Learning Task", value: "Binary Classification (Success / Failure)" },
   { label: "Original Dataset Size", value: "66,368 rows × 14 columns" },
-  { label: "Processed Dataset Size", value: "53,583 rows × 15 features" },
+  { label: "Processed Dataset Size", value: "13,334 rows × 20 columns", hint: "after dropping 53,034 operating rows; 15 model inputs" },
   { label: "Original Features", value: "14 columns" },
   {
     label: "Engineered Features",
     value: "9 engineered",
     hint: "company_age_years, time_to_first_funding_days, funding_duration_days, funding_duration_years, avg_funding_per_round, funding_frequency, funding_total_log, funding_rounds_log, funding_stage",
   },
-  { label: "Selected Features", value: "14 features", hint: "after variance threshold + RFE + correlation majority vote" },
+  { label: "Selected Features", value: "14 features", hint: "majority vote across 5 techniques; model input adds funding_stage → 15 features" },
   { label: "Target Variable", value: "status", hint: "acquired/ipo = success, closed = failure, operating = censored" },
-  { label: "Positive Class %", value: "10.7%", hint: "acquired (8.4%) + ipo (2.3%)" },
-  { label: "Negative Class %", value: "9.4%", hint: "closed" },
-  { label: "Training Samples", value: "42,866 (80%)" },
-  { label: "Testing Samples", value: "10,717 (20%)" },
+  { label: "Positive Class %", value: "53.2%", hint: "7,096 acquired/ipo outcomes after dropping 53,034 operating rows" },
+  { label: "Negative Class %", value: "46.8%", hint: "6,238 closed outcomes" },
+  { label: "Training Samples", value: "10,667 (80%)" },
+  { label: "Testing Samples", value: "2,667 (20%)" },
 ];
 
 export interface DatasetMetadata {
@@ -65,14 +65,14 @@ export const DATASET_METADATA: DatasetMetadata = {
   name: "big_startup_secsees_dataset.csv",
   source: "Crunchbase-style startup funding records",
   license: "Research / Educational use",
-  rows: "66,368 (original) / 53,583 (processed)",
-  columns: "14 (original) → 15 engineered",
-  features: "14 selected predictive features",
+  rows: "66,368 raw → 13,334 modeling",
+  columns: "14 raw → 20 processed (15 model inputs)",
+  features: "14 majority-vote selected + funding_stage = 15 model inputs",
   target: "status",
   type: "Structured tabular",
-  classification: "Binary (imbalanced)",
+  classification: "Binary (success vs failure)",
   model: "XGBoost",
-  rocAuc: "0.8335",
+  rocAuc: "0.8146",
 };
 
 export type ColumnKind = "numeric" | "categorical" | "date" | "identifier";
@@ -373,13 +373,13 @@ export interface PipelineStep {
 export const DATA_PROCESSING_PIPELINE: PipelineStep[] = [
   { title: "Raw Dataset", detail: "66,368 rows × 14 columns from CSV" },
   { title: "Validation", detail: "Schema, range & dtype checks; reject malformed rows" },
-  { title: "Cleaning", detail: "Strip '-' in funding, parse dates, fix future years, impute" },
+  { title: "Cleaning", detail: "Strip '-' in funding, parse dates, drop 53,034 operating rows → 13,334" },
   { title: "Feature Engineering", detail: "9 time & ratio features derived from dates" },
   { title: "Encoding", detail: "Ordinal encoding of categorical columns" },
-  { title: "Scaling", detail: "StandardScaler on 15 numeric features" },
-  { title: "Feature Selection", detail: "Variance threshold + RFE + correlation vote → 14" },
-  { title: "Train Test Split", detail: "80/20 stratified split (42,866 / 10,717)" },
-  { title: "Model Training", detail: "6 candidates compared, XGBoost selected" },
+  { title: "Scaling", detail: "StandardScaler on 15 model features" },
+  { title: "Feature Selection", detail: "Variance threshold + RFE + correlation vote → 14 (+ funding_stage = 15)" },
+  { title: "Train Test Split", detail: "80/20 stratified split (10,667 / 2,667)" },
+  { title: "Model Training", detail: "6 model families compared, XGBoost selected" },
   { title: "Prediction", detail: "/predict endpoint returns probability + intelligence" },
 ];
 
@@ -387,7 +387,7 @@ export const MODEL_DATA_FLOW: PipelineStep[] = [
   { title: "CSV", detail: "Raw startup record submitted by user" },
   { title: "Preprocessing", detail: "Impute + ordinal-encode + standard-scale" },
   { title: "Feature Builder", detail: "Derive 9 engineered features from dates" },
-  { title: "Feature Selector", detail: "Keep 14 selected predictive features" },
+  { title: "Feature Selector", detail: "Keep 14 majority-vote features (+ funding_stage = 15 inputs)" },
   { title: "Best Model", detail: "XGBoost classifier (15 input features)" },
   { title: "Prediction API", detail: "/predict & /explain JSON responses" },
 ];
@@ -402,6 +402,11 @@ export const STATUS_DISTRIBUTION: CategoryDatum[] = [
   { name: "Closed", value: 6238 },
   { name: "Acquired", value: 5549 },
   { name: "IPO", value: 1547 },
+];
+
+export const TARGET_DISTRIBUTION: CategoryDatum[] = [
+  { name: "Success (acquired + IPO)", value: 7096 },
+  { name: "Failure (closed)", value: 6238 },
 ];
 
 export const COUNTRY_DISTRIBUTION: CategoryDatum[] = [

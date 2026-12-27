@@ -18,14 +18,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableHeader, TableRow, TableCell } from "@/components/ui/table";
 import type { ModelInfo } from "@/lib/types";
 import { TUNING_HISTORY_DATA } from "@/lib/tuning-history-data";
-import { cn } from "@/lib/utils";
 
 type ModelCardProps = {
   model: ModelInfo;
@@ -94,7 +92,7 @@ const ModelCard: React.FC<ModelCardProps> = ({ model }) => {
 };
 
 export default function TuningHistoryPage() {
-  const [models, setModels] = useState<ModelInfo[]>(TUNING_HISTORY_DATA);
+  const [models] = useState<ModelInfo[]>(TUNING_HISTORY_DATA);
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">

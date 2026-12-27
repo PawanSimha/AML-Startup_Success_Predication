@@ -9,7 +9,7 @@ import { FeaturesTargetSection } from "@/components/insights/FeaturesTargetSecti
 import { PipelineReportsSection } from "@/components/insights/PipelineReportsSection";
 
 export const metadata: Metadata = {
-  title: "ML Data Diagnostics | StartupIQ",
+  title: "ML Data Diagnostics",
   description:
     "Interactive diagnostics for the StartupIQ machine learning data pipeline — data quality, distributions, correlations, feature engineering, and model flow.",
 };

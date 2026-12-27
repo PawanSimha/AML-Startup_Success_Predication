@@ -45,11 +45,29 @@ export function ReportActions({
   onNewPrediction,
 }: ReportActionsProps) {
   const handleShare = async () => {
+    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(url);
       toast.success("Report URL copied to clipboard");
     } catch {
-      toast.error("Failed to copy URL");
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (!copied) throw new Error("Copy command failed");
+        toast.success("Report URL copied to clipboard");
+      } catch {
+        toast.error("Failed to copy URL");
+      }
     }
   };
 

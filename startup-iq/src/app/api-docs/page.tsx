@@ -208,7 +208,7 @@ export default function ApiDocsPage() {
           </CardHeader>
           <CardContent>
             <pre className="text-xs bg-muted p-4 rounded-lg overflow-x-auto">
-              {`curl -X POST ${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/predict \\
+              {`curl -X POST ${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5001"}/predict \\
   -H "Content-Type: application/json" \\
   -d '{
     "funding_total_usd": 5000000,

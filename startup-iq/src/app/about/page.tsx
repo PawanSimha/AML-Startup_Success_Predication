@@ -46,7 +46,7 @@ const milestones = [
     icon: BarChart3,
     year: "Phase 3",
     title: "Evaluation & Explainability",
-    desc: "Selected tuned XGBoost (ROC-AUC 0.8335, 76.78% accuracy), tracked experiments with MLflow, and integrated auto-routed SHAP Tree/Linear/Kernel explainers.",
+    desc: "Deployed XGBoost (ROC-AUC 0.8146, 74.05% accuracy), tracked experiments with MLflow, and integrated auto-routed SHAP Tree/Linear/Kernel explainers.",
   },
   {
     icon: Cpu,
@@ -110,8 +110,8 @@ export default function AboutPage() {
               <h3 className="font-semibold mb-2">The Solution</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 An end-to-end ML system that engineers predictive features,
-                benchmarks 6 model families, optimizes hyperparameters with
-                Optuna, selects a tuned XGBoost classifier (0.8335 ROC-AUC),
+                benchmarks 6 model families, supports hyperparameter optimization
+                with Optuna, serves an XGBoost classifier (0.8146 ROC-AUC),
                 explains predictions with SHAP, and serves them via a
                 production-grade FastAPI inference service.
               </p>

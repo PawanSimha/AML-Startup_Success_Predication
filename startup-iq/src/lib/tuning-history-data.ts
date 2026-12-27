@@ -18,55 +18,59 @@
 
 import type { ModelInfo } from "@/lib/types";
 
+// Source of truth: reports/experiments/svm_rf_experiment.json
+// (80/20 stratified split of featured_startups.csv, seed 42, Optuna 20 trials, 5-fold CV).
 export const TUNING_HISTORY_DATA: ModelInfo[] = [
   {
     name: "random_forest",
     display: "Random Forest",
     tuned: true,
-    metrics: { roc_auc: 0.7987, f1: 0.7491, accuracy: 0.7259 },
+    metrics: { roc_auc: 0.7971, f1: 0.7473, accuracy: 0.7165 },
     baselineMetrics: {
-      accuracy: 0.7123,
-      roc_auc: 0.7912,
-      f1: 0.7315,
+      accuracy: 0.688,
+      roc_auc: 0.7458,
+      f1: 0.7141,
     },
     tunedMetrics: {
-      accuracy: 0.7345,
-      roc_auc: 0.8127,
-      f1: 0.7612,
+      accuracy: 0.7165,
+      roc_auc: 0.7971,
+      f1: 0.7473,
     },
     bestParams: {
-      n_estimators: 450,
-      max_depth: 15,
-      min_samples_leaf: 5,
+      n_estimators: 261,
+      max_depth: 10,
+      min_samples_split: 7,
+      min_samples_leaf: 17,
       max_features: "sqrt",
+      class_weight: null,
     },
     hpoTrials: 20,
-    hpoTimeSeconds: 45.2,
+    hpoTimeSeconds: 28.3,
     tuningImproved: true,
-    training_time: 120.5,
+    training_time: 28.3,
   },
   {
     name: "svm",
     display: "Support Vector Machine",
     tuned: true,
-    metrics: { roc_auc: 0.7842, f1: 0.7123, accuracy: 0.7011 },
+    metrics: { roc_auc: 0.6539, f1: 0.6213, accuracy: 0.61 },
     baselineMetrics: {
-      accuracy: 0.6834,
-      roc_auc: 0.7561,
-      f1: 0.6942,
+      accuracy: 0.5643,
+      roc_auc: 0.5816,
+      f1: 0.642,
     },
     tunedMetrics: {
-      accuracy: 0.7189,
-      roc_auc: 0.7934,
-      f1: 0.7317,
+      accuracy: 0.61,
+      roc_auc: 0.6539,
+      f1: 0.6213,
     },
     bestParams: {
-      C: 0.2028,
-      gamma: 0.00589,
+      C: 84.8762,
+      gamma: 0.0010353,
     },
     hpoTrials: 20,
-    hpoTimeSeconds: 38.7,
+    hpoTimeSeconds: 858.0,
     tuningImproved: true,
-    training_time: 95.3,
+    training_time: 858.0,
   },
 ];

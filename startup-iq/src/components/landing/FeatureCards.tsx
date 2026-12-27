@@ -38,8 +38,8 @@ const features = [
   },
   {
     icon: TrendingUp,
-    title: "Tuned Gradient Boosting",
-    description: "Tuned XGBoost selected from a 6-family model benchmark (0.8335 ROC-AUC) after Optuna hyperparameter optimization and 5-fold CV.",
+    title: "Gradient Boosting",
+    description: "XGBoost classifier served in production (0.8146 ROC-AUC) from a 6-family model benchmark; the training pipeline supports Optuna hyperparameter optimization and 5-fold CV.",
   },
   {
     icon: Lightbulb,

@@ -28,8 +28,15 @@ const footerLinks = [
     links: [
       { label: "Features", href: "/features" },
       { label: "Dashboard", href: "/dashboard" },
-      { label: "API Docs", href: "/api-docs" },
       { label: "Model", href: "/model" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "API Docs", href: "/api-docs" },
+      { label: "History", href: "/history" },
+      { label: "Tuning History", href: "/tuning-history" },
     ],
   },
   {
@@ -37,13 +44,6 @@ const footerLinks = [
     links: [
       { label: "About", href: "/about" },
       { label: "Developers", href: "/developers" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy", href: "#" },
-      { label: "Terms", href: "#" },
     ],
   },
 ];

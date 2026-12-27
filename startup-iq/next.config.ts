@@ -22,13 +22,13 @@ const nextConfig: NextConfig = {
   /* Allow the dev server to serve resources to any origin the browser uses.
      Next.js blocks cross-origin dev-only resources (e.g. /_next/webpack-hmr) by
      default, which silently breaks client-side hydration when the site is opened
-     via anything other than localhost — e.g. http://127.0.0.1:3000 or the LAN IP
-     (http://192.168.29.136:3000) that `next dev` prints as the "Network" URL.
+     via anything other than localhost — e.g. http://127.0.0.1:5000 or the LAN IP
+     (http://192.168.1.8:5000) that `next dev` prints as the "Network" URL.
      Add the LAN IP here if it changes after a network switch. */
   allowedDevOrigins: [
     "localhost",
     "127.0.0.1",
-    "192.168.29.136",
+    "192.168.1.8",
   ],
 };
 

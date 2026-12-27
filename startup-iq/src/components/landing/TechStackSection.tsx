@@ -28,7 +28,7 @@ import { Cpu, BarChart3, Boxes, FlaskConical } from "lucide-react";
 const techs = [
   { icon: SiPython, label: "Python 3.11", desc: "Core ML language" },
   { icon: SiFastapi, label: "FastAPI", desc: "Typed model serving" },
-  { icon: Cpu, label: "XGBoost", desc: "Best model (0.8335 ROC-AUC)" },
+  { icon: Cpu, label: "XGBoost", desc: "Production model (0.8146 ROC-AUC)" },
   { icon: BarChart3, label: "Scikit-learn", desc: "Preprocessing & CV" },
   { icon: FlaskConical, label: "Optuna + MLflow", desc: "HPO & experiment tracking" },
   { icon: Boxes, label: "SHAP", desc: "Explainable AI" },

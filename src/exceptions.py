@@ -37,7 +37,6 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -193,7 +192,7 @@ def _generic_exception_handler(
 async def _request_validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
-    """Log FastAPI/Pydantic request validation failures before responding."""
+    """Return FastAPI/Pydantic request validation failures as RFC 7807 Problem Details."""
     errors = exc.errors()
     simplified = [
         {"field": ".".join(str(part) for part in err.get("loc", ())),
@@ -209,7 +208,16 @@ async def _request_validation_exception_handler(
             validation_errors=simplified,
         ),
     )
-    return await request_validation_exception_handler(request, exc)
+    problem = ValidationError(
+        detail="Request validation failed.",
+        errors=simplified,
+        instance=str(request.url),
+    ).to_problem_detail()
+    return JSONResponse(
+        status_code=422,
+        content=problem.model_dump(exclude_none=True),
+        headers={"Content-Type": "application/problem+json"},
+    )
 
 
 def register_exception_handlers(app: FastAPI) -> None:

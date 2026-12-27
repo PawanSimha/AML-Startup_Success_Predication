@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19"/>
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.x"/>
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4"/>
-    <img src="https://img.shields.io/badge/XGBoost-0.8335%20ROC--AUC-EC1C24?style=flat-square" alt="XGBoost 0.8335 ROC-AUC"/>
+    <img src="https://img.shields.io/badge/XGBoost-0.8146%20ROC--AUC-EC1C24?style=flat-square" alt="XGBoost 0.8146 ROC-AUC"/>
     <img src="https://img.shields.io/badge/SHAP-0.46-00A86B?style=flat-square" alt="SHAP 0.46"/>
     <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"/>
     <img src="https://img.shields.io/badge/Tests-63_Passing-22c55e?style=flat-square" alt="Tests 63 Passing"/>
@@ -32,7 +32,7 @@
 
 **The Problem:** Startup evaluation traditionally relies on intuition, heuristics, and gut feel. Investors lack a systematic, model-driven way to assess the thousands of startups they review annually, leading to missed opportunities and misallocated capital.
 
-**StartupIQ** solves this as an **end-to-end advanced machine learning system**. It benchmarks 6 model families, tunes top candidates with Optuna and 5-fold stratified cross-validation, and selects a tuned **XGBoost classifier** (ROC-AUC 0.8335, 76.78% accuracy) trained on 13K+ historical startup outcomes. Every prediction combines probability estimation with **SHAP explainability**, a rules-based intelligence layer, and production MLOps serving - including health/readiness probes, a versioned model registry, MLflow tracking, and Docker packaging. The result is a transparent, actionable intelligence report served through a polished web dashboard and a production-grade REST API.
+**StartupIQ** solves this as an **end-to-end advanced machine learning system**. It benchmarks 6 model families, trains a tuned model showcase for SVM and Random Forest with Optuna and 5-fold stratified cross-validation, and serves an **XGBoost classifier** (ROC-AUC 0.8146, 74.05% accuracy) trained on 13K+ historical startup outcomes. The deployed `best_model` artifact is the baseline XGBoost model. Every prediction combines probability estimation with **SHAP explainability**, a rules-based intelligence layer, and production MLOps serving - including health/readiness probes, a versioned model registry, MLflow tracking, and Docker packaging. The result is a transparent, actionable intelligence report served through a polished web dashboard and a production-grade REST API.
 
 ---
 
@@ -40,7 +40,7 @@
 
 - **Multi-model benchmark** - Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, and CatBoost compared on ROC-AUC, F1, accuracy, precision, recall, PR-AUC, log loss, and MCC.
 - **Hyperparameter optimization** - Optuna-based tuning (with RandomizedSearchCV fallback) over 5-fold stratified cross-validation.
-- **Feature engineering & selection** - 9 engineered date/funding features, then 5 selection techniques (correlation, variance threshold, mutual information, RFE, tree importance) combined by majority vote into a 15-feature model input.
+- **Feature engineering & selection** - 9 engineered date/funding features, then 5 selection techniques (correlation, variance threshold, mutual information, RFE, tree importance) combined by majority vote select 14 features (`funding_stage` is always kept for a 15-feature model input).
 - **Explainability routing** - SHAP automatically selects `TreeExplainer`, `LinearExplainer`, or kernel fallback based on model family, returning per-feature attributions for every prediction.
 - **Reproducible ML lifecycle** - serialized preprocessor/scaler/selector artifacts, metadata manifests, MLflow experiment tracking, filesystem model registry, and deterministic `random_state=42`.
 - **MLOps serving** - typed FastAPI inference, Pydantic v2 validation, RFC 7807 errors, structured JSON logging with request IDs, health/readiness checks, and Docker deployment.
@@ -73,7 +73,7 @@
 - Training time and tuning status at a glance
 
 ### ML Data & Feature Diagnostics
-- **Interactive ML data diagnostics** at [`/insights`](http://localhost:3000/insights) - 6 compact sections tracing the training pipeline from raw records to the feature matrix
+- **Interactive ML data diagnostics** at [`/insights`](http://localhost:5000/insights) - 6 compact sections tracing the training pipeline from raw records to the feature matrix
 - **Columns & Quality** - compact sortable table with inline missing% bars, click-to-expand detail, collapsible cleaning pipeline
 - **Distributions** - tabbed numerical (histogram) + categorical (bar + donut) charts
 - **Correlations** - heatmap + strongest feature pairs list
@@ -115,7 +115,7 @@
 │  │         └─────────────────────────────────────┘         │ │
 │  └─────────────────────────┬───────────────────────────────┘ │
 └────────────────────────────┼─────────────────────────────────┘
-                             │ HTTP (localhost:8000)
+                             │ HTTP (localhost:5001)
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                     Backend (FastAPI)                         │
@@ -161,7 +161,7 @@
 | **Backend Validation** | [pycountry](https://pypi.org/project/pycountry/) (ISO 3166-1) |
 | **Backend Visualization** | [Matplotlib](https://matplotlib.org), [Seaborn](https://seaborn.pydata.org), [Plotly](https://plotly.com), [missingno](https://github.com/ResidentMario/missingno) |
 | **DevOps** | [Docker](https://docker.com) (python:3.11-slim), [Render](https://render.com) (`render.yaml`) |
-| **Backend Testing** | [pytest](https://pytest.org) (63 tests), [flake8](https://flake8.pycqa.org), [mypy](https://mypy-lang.org) (0 errors) |
+| **Backend Testing** | [pytest](https://pytest.org) (63 tests), [flake8](https://flake8.pycqa.org), [mypy](https://mypy-lang.org) (dev dependency) |
 | **Frontend Testing** | [ESLint](https://eslint.org) (flat config, `eslint-config-next`) |
 
 ---
@@ -190,8 +190,8 @@ ROOT/
 │
 ├── startup-iq/                    # Next.js 16 frontend
 │   ├── src/
-│   │   ├── app/                   # 11 routes (/, /dashboard, /dashboard/[id], /model, /insights,
-│   │   │                          #   /history, /features, /about, /api-docs, /developers, 404)
+│   │   ├── app/                   # 12 routes (/, /dashboard, /dashboard/[id], /model, /insights,
+│   │   │                          #   /history, /tuning-history, /features, /about, /api-docs, /developers, 404)
 │   │   ├── lib/                   # Types, API client, static data (models, insights), result-analysis heuristics
 │   │   ├── hooks/                 # useHealth, useVersion, useExplanation
 │   │   ├── stores/                # Zustand history store (localStorage, max 100)
@@ -204,7 +204,7 @@ ROOT/
 │   │       ├── model/             # BestModelCard, MetricsGrid, ModelComparisonTable
 │   │       ├── shared/            # AnimatedCounter, ChartTooltip, LoadingSkeleton, StatusDot
 │   │       └── ui/                # 18 shadcn/ui components (button, card, accordion, tabs, sheet, etc.)
-│   └── public/                    # Data diagnostics & SHAP figures (15), markdown reports (6), SVGs, favicon assets (ico/png)
+│   └── public/                    # Data diagnostics & SHAP figures (15), markdown reports (6), sitemap/robots/manifest, favicon assets (ico/png)
 │
 ├── tests/                         # 7 pytest files, ~63 tests
 │   ├── test_api.py                # 12 — health, predict, explain, validation errors
@@ -217,7 +217,7 @@ ROOT/
 │
 ├── models/                        # 9 trained model files (6 baselines + 2 tuned + best_model) + metadata.json
 │   ├── metadata.json              # Model comparison data (6 baselines + best metrics)
-│   ├── best_model/model.joblib    # Tuned XGBoost (ROC-AUC 0.8335)
+│   ├── best_model/model.joblib    # Deployed model (copy of baseline XGBoost, ROC-AUC 0.8146)
 │   ├── xgboost_tuned/model.joblib
 │   ├── catboost_tuned/model.joblib
 │   └── {logistic_regression, decision_tree, random_forest, xgboost, lightgbm, catboost}/model.joblib
@@ -226,7 +226,7 @@ ROOT/
 │   ├── preprocessor.pkl           # Cleaner + ColumnTransformer
 │   ├── feature_builder.pkl        # Fitted FeatureBuilder
 │   ├── scaler.pkl                 # Fitted StandardScaler
-│   ├── feature_selector.pkl       # Fitted FeatureSelector (15 features)
+│   ├── feature_selector.pkl       # Fitted FeatureSelector (14 selected; + funding_stage = 15 model inputs)
 │   ├── label_encoder.pkl          # Fitted OrdinalEncoder
 │   └── feature_metadata.json      # 15 feature order, imputation values, 474 industry rates
 │
@@ -246,10 +246,10 @@ ROOT/
 │
 ├── configs/config.yaml            # Runtime configuration
 ├── logs/                          # app.log, training.log
-├── mlruns/                        # MLflow tracking (14 runs)
+├── mlruns/                        # MLflow tracking output (gitignored; created by training runs)
 ├── scripts/                       # Pipeline scripts and smoke tests
 │
-├── Dockerfile                     # python:3.11-slim, non-root, port 8000
+├── Dockerfile                     # python:3.11-slim, non-root, port 5001
 ├── render.yaml                    # Render Docker deployment
 ├── .dockerignore                  # Excludes venv, caches, MLflow
 ├── .env.example                   # 17 environment variables
@@ -285,29 +285,30 @@ python -m venv .venv
 # Install dependencies
 pip install -r requirements.txt
 
-# Copy environment variables (optional — defaults work for local dev)
+# Optional: copy environment overrides. Not required — defaults work locally
+# and no AI/API key is needed (the model and SHAP run locally).
 Copy-Item .env.example .env          # PowerShell
 # copy .env.example .env             # CMD
 
 # Start the API server
-uvicorn src.api.app:app --host 0.0.0.0 --port 8000
+uvicorn src.api.app:app --host 0.0.0.0 --port 5001
 ```
 
-API at `http://127.0.0.1:8000/docs` (Swagger UI).
+API at `http://127.0.0.1:5001/docs` (Swagger UI).
 
 ### Manual - Frontend Dashboard
 
 ```bash
 cd startup-iq
 npm install
-npm run dev          # Turbopack dev server on :3000
+$env:PORT=5000; npm run dev   # PowerShell (http://localhost:5000)
 ```
 
 ### Docker (Backend Only)
 
 ```bash
 docker build -t startupiq-api .
-docker run -p 8000:8000 startupiq-api
+docker run -p 5001:5001 startupiq-api
 ```
 
 ---
@@ -328,7 +329,7 @@ docker run -p 8000:8000 startupiq-api
 ### Make a Prediction
 
 ```bash
-curl -X POST http://127.0.0.1:8000/predict \
+curl -X POST http://127.0.0.1:5001/predict \
   -H "Content-Type: application/json" \
   -d '{
     "funding_total_usd": 5000000,
@@ -381,7 +382,7 @@ Invalid input returns **422** with field-level errors in RFC 7807 format:
   "title": "Validation Failed",
   "status": 422,
   "detail": "country_code must be ISO 3166-1 Alpha-3",
-  "instance": "http://127.0.0.1:8000/predict",
+  "instance": "http://127.0.0.1:5001/predict",
   "errors": [{ "field": "country_code", "msg": "Invalid ISO 3166-1 Alpha-3 code: 'XX'" }]
 }
 ```
@@ -396,42 +397,46 @@ The model is trained on `datasets/raw/big_startup_secsees_dataset.csv` - a Crunc
 |-------|------|-------|
 | Raw | Rows | 66,368 |
 | Raw | Columns | 14 |
-| Cleaned | Rows (after cleaning & feature engineering) | 53,583 |
-| Modeling | Rows (operating/censored dropped) | 13,334 |
-| Modeling | Success rate (acquired / IPO) | ~53% |
-| Modeling | Failure rate (closed) | ~47% |
+| Cleaned | Rows (operating/censored dropped) | 13,334 |
+| Featured | Rows × Columns | 13,334 × 20 (9 engineered features) |
+| Split | Train / Test (stratified 80-20) | 10,667 / 2,667 |
+| Modeling | Success (acquired / IPO) | 7,096 (53.2%) |
+| Modeling | Failure (closed) | 6,238 (46.8%) |
 | Target derivation | `status` → binary `success` (acquired+ipo) vs `failure` (closed) | - |
 
 **Raw columns (14):** `permalink`, `name`, `homepage_url`, `category_list`, `status`, `country_code`, `state_code`, `region`, `city`, `funding_total_usd`, `funding_rounds`, `founded_at`, `first_funding_at`, `last_funding_at`
 
-The full ML data diagnostics - column profiles, missingness, distributions, correlations, feature engineering and the visualization gallery - is presented interactively on the **[/insights](http://localhost:3000/insights)** page.
+The full ML data diagnostics - column profiles, missingness, distributions, correlations, feature engineering and the visualization gallery - is presented interactively on the **[/insights](http://localhost:5000/insights)** page.
 
 ---
 
 ## Model Performance
 
-### Best Model - Tuned XGBoost
+### Deployed Model - XGBoost (`best_model` artifact = baseline XGBoost)
 | Metric | Value |
 |--------|-------|
-| ROC-AUC | **0.8335** |
-| F1 Score | **0.778** |
-| Accuracy | **76.78%** |
+| ROC-AUC | **0.8146** |
+| F1 Score | **0.7640** |
+| Accuracy | **74.05%** |
 | Training Time | 0.95s |
+
+> The deployed `models/best_model/model.joblib` is byte-identical to the baseline
+> `models/xgboost/model.joblib`. Tuned artifacts (`xgboost_tuned`, `catboost_tuned`)
+> are present on disk but are not wired into the inference pipeline.
+> The SVM + Random Forest tuning experiment is documented on the `/tuning-history` page.
 
 ### Model Comparison
 
 | Model | ROC-AUC | F1 | Accuracy | Training Time |
 |-------|---------|----|----------|---------------|
-| **XGBoost (tuned)** | **0.8335** | **0.778** | **76.78%** | 0.95s |
-| CatBoost (tuned) | - | - | - | - |
+| **XGBoost (deployed)** | **0.8146** | **0.7640** | **74.05%** | 0.95s |
 | CatBoost (baseline) | 0.8248 | 0.7688 | 75.22% | 2.27s |
-| XGBoost (baseline) | 0.8146 | 0.764 | 74.05% | 0.95s |
 | LightGBM | 0.8137 | 0.7545 | 73.68% | 0.41s |
 | Logistic Regression | 0.8007 | 0.7331 | 73.00% | 0.036s |
 | Random Forest | 0.7987 | 0.7491 | 72.59% | 1.37s |
 | Decision Tree | 0.6418 | 0.6683 | 65.05% | 0.079s |
 
-Interactive comparison charts available at the **[/model](http://localhost:3000/model)** page.
+Interactive comparison charts available at the **[/model](http://localhost:5000/model)** page.
 
 ### Feature Engineering (9 derived features)
 
@@ -447,8 +452,8 @@ Interactive comparison charts available at the **[/model](http://localhost:3000/
 | `funding_rounds_log` | log1p(funding rounds) |
 | `funding_stage` | seed(0-1), early(2-3), growth(4-6), late(7+) |
 
-### Feature Selection (15 features via majority vote)
-5 techniques used: **Correlation with target**, **Variance Threshold**, **Mutual Information**, **RFE (Logistic Regression)**, **Tree-based importance (Random Forest)**. Features selected by ≥2 methods pass the majority vote.
+### Feature Selection (14 features via majority vote + `funding_stage` = 15 model inputs)
+5 techniques used: **Correlation with target**, **Variance Threshold**, **Mutual Information**, **RFE (Logistic Regression)**, **Tree-based importance (Random Forest)**. Features selected by ≥2 methods pass the majority vote; `funding_stage` is always kept, giving the 15-column model input.
 
 ---
 
@@ -463,8 +468,8 @@ pytest -v                                       # verbose
 pytest tests/test_api.py -k "test_predict"      # single test
 
 # Lint & type checking
-flake8 src tests --max-line-length=100           # lint
-mypy src --ignore-missing-imports                # type check (0 errors expected)
+flake8 src tests --max-line-length=100           # lint (pre-existing warnings remain)
+mypy src --ignore-missing-imports                # type check (mypy is a dev dependency; install before running)
 
 # Frontend
 cd startup-iq
@@ -474,19 +479,21 @@ npm run build                                    # production build check
 
 ### Code Quality
 
-- **Python**: flake8 (line length 100), black, isort, mypy (strict, 0 errors expected)
+- **Python**: flake8 (line length 100), black, isort, mypy (dev dependencies in `requirements.txt`; not enforced in CI)
 - **TypeScript**: strict mode, eslint with flat config + `eslint-config-next`
 - **Backend tests**: 63 pytest tests covering API endpoints, data validation, exceptions, config, and intelligence engine
 
 ### Environment Variables
 
+No `.env` file or AI/API key is required: the XGBoost model, SHAP explainer, and all artifacts are local. The defaults below are built in; use `.env` only to override them.
+
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `CORS_ORIGINS` | `http://localhost:3000,https://startupiq.vercel.app` | Allowed CORS origins |
+| `CORS_ORIGINS` | `http://localhost:5000,http://127.0.0.1:5000,https://startupiq.vercel.app` | Allowed CORS origins |
 | `STRUCTURED` | `false` | Enable JSON structured logging |
 | `LOG_LEVEL` | `INFO` | Logging level |
 | `MODEL_NAME` | `best_model` | Model to load for inference |
-| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:8000` | Backend URL (frontend) |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:5001` | Backend URL (frontend) |
 
 ---
 
@@ -496,7 +503,7 @@ npm run build                                    # production build check
 
 ```bash
 docker build -t startupiq-api .
-docker run -p 8000:8000 startupiq-api
+docker run -p 5001:5001 startupiq-api
 ```
 
 **Notes:** Models and artifacts (`.pkl`, `.joblib`) are now included in the Docker image - the blanket exclusion was removed from `.dockerignore`.
@@ -527,7 +534,7 @@ All exceptions serialize to `application/problem+json` with `type`, `title`, `st
 
 | Layer | Purpose |
 |-------|---------|
-| 1. CORSMiddleware | Allows `localhost:3000` + `startupiq.vercel.app` |
+| 1. CORSMiddleware | Allows `localhost:5000`, `127.0.0.1:5000` + `startupiq.vercel.app` |
 | 2. RequestIdMiddleware | UUID per request → `X-Request-ID` header + `request.state.request_id` |
 | 3. LoggingMiddleware | Logs method, path, status, latency (structured JSON) |
 

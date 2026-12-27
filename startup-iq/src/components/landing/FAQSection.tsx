@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "How accurate are the predictions made by StartupIQ?",
-    a: "The tuned XGBoost model achieves 76.78% accuracy with a ROC-AUC of 0.8335, meaning it correctly ranks a random positive higher than a random negative 83% of the time. Predictions include a confidence label (High/Medium/Low) so you can gauge reliability.",
+    a: "The production XGBoost model achieves 74.05% accuracy with a ROC-AUC of 0.8146 on the held-out test split, meaning it ranks a random positive higher than a random negative about 81% of the time. Predictions include a confidence label (High/Medium/Low) so you can gauge reliability.",
   },
   {
     q: "What do the Startup Health Score and Investor Risk Score represent?",

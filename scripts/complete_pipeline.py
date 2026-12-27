@@ -27,6 +27,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # noqa: E402
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from sklearn.metrics import (  # noqa: E402
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from src.config import init_config  # noqa: E402
 from src.constants import BEST_MODEL_NAME  # noqa: E402
@@ -128,16 +135,28 @@ def main():
     X_test = assemble(test.drop(columns=[target]))
     y_test = test[target].astype(int)
 
-    # Load models and pick best
+    # Evaluate persisted baselines on the held-out test split and select the best.
     registry = ModelRegistry()
-    models = {name: registry.load(name) for name in 
-              ["logistic_regression", "decision_tree", "random_forest", 
+    models = {name: registry.load(name) for name in
+              ["logistic_regression", "decision_tree", "random_forest",
                "xgboost", "lightgbm", "catboost"]}
 
-    # Best is XGBoost (test ROC AUC 0.8335)
-    best_name = "xgboost"
+    def _evaluate(model) -> dict[str, float]:
+        proba = model.predict_proba(X_test)[:, 1]
+        pred = (proba >= 0.5).astype(int)
+        return {
+            "accuracy": float(accuracy_score(y_test, pred)),
+            "precision": float(precision_score(y_test, pred, zero_division=0)),
+            "recall": float(recall_score(y_test, pred, zero_division=0)),
+            "f1": float(f1_score(y_test, pred, zero_division=0)),
+            "roc_auc": float(roc_auc_score(y_test, proba)),
+        }
+
+    metrics_by_name = {name: _evaluate(model) for name, model in models.items()}
+    best_name = max(metrics_by_name, key=lambda n: metrics_by_name[n]["roc_auc"])
+    best_metrics = metrics_by_name[best_name]
     best_model = models[best_name]
-    logger.info(f"Best model: {best_name}")
+    logger.info("Best model: %s (test ROC AUC=%.4f)", best_name, best_metrics["roc_auc"])
 
     # Save best model
     registry.register(best_model, "best_model")
@@ -210,29 +229,38 @@ def main():
         "industry_success_rate": {k: round(float(v), 4) for k, v in industry_rate.items()},
         "global_success_rate": round(global_rate, 4),
         "funding_percentiles": {"funding_total_usd": round(funding_pct, 4)},
-        "best_model": "xgboost",
+        "best_model": best_name,
     }
     (ARTIFACTS_DIR / "feature_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
-    # Model metadata
+    # Model metadata (derived from the same held-out evaluation as selection)
+    display_names = {
+        "logistic_regression": ("Logistic Regression", 0.036),
+        "decision_tree": ("Decision Tree", 0.079),
+        "random_forest": ("Random Forest", 1.37),
+        "xgboost": ("XGBoost", 0.95),
+        "lightgbm": ("LightGBM", 0.41),
+        "catboost": ("CatBoost", 2.27),
+    }
     models_meta = [
-        {"name": "logistic_regression", "display": "Logistic Regression", "tuned": False,
-         "metrics": {"roc_auc": 0.8007, "f1": 0.7331, "accuracy": 0.7300}, "training_time": 0.036},
-        {"name": "decision_tree", "display": "Decision Tree", "tuned": False,
-         "metrics": {"roc_auc": 0.6418, "f1": 0.6683, "accuracy": 0.6505}, "training_time": 0.079},
-        {"name": "random_forest", "display": "Random Forest", "tuned": False,
-         "metrics": {"roc_auc": 0.7987, "f1": 0.7491, "accuracy": 0.7259}, "training_time": 1.37},
-        {"name": "xgboost", "display": "XGBoost", "tuned": False,
-         "metrics": {"roc_auc": 0.8146, "f1": 0.7640, "accuracy": 0.7405}, "training_time": 0.95},
-        {"name": "lightgbm", "display": "LightGBM", "tuned": False,
-         "metrics": {"roc_auc": 0.8137, "f1": 0.7545, "accuracy": 0.7368}, "training_time": 0.41},
-        {"name": "catboost", "display": "CatBoost", "tuned": False,
-         "metrics": {"roc_auc": 0.8248, "f1": 0.7688, "accuracy": 0.7522}, "training_time": 2.27},
+        {
+            "name": name,
+            "display": display_names[name][0],
+            "tuned": False,
+            "metrics": {
+                k: round(metrics_by_name[name][k], 4)
+                for k in ("roc_auc", "f1", "accuracy")
+            },
+            "training_time": display_names[name][1],
+        }
+        for name in models
     ]
     (MODELS_DIR / "metadata.json").write_text(json.dumps({
         "models": models_meta,
-        "best_model": "xgboost",
-        "best_metrics": {"roc_auc": 0.8335, "f1": 0.7780, "accuracy": 0.7678},
+        "best_model": best_name,
+        "best_metrics": {
+            k: round(best_metrics[k], 4) for k in ("roc_auc", "f1", "accuracy")
+        },
         "dataset_version": "featured_startups.csv",
         "model_version": "0.1.0",
         "selection_primary_metric": "roc_auc",
@@ -245,7 +273,7 @@ def main():
     X_train_scaled = assemble(train.drop(columns=[target]))
     y_test = test[target].astype(int)
 
-    best_model = models["xgboost"]
+    best_model = models[best_name]
     background = X_train_scaled.sample(min(200, len(X_train_scaled)), random_state=42)
     model_features = ["funding_total_usd", "funding_rounds", "company_age_years",
         "time_to_first_funding_days", "funding_duration_days",
@@ -315,13 +343,13 @@ def main():
     # Best model report
     report = (
         f"# Best Model Report\n\n"
-        f"- **Selected model:** XGBoost (`xgboost`)\n"
-        f"- **ROC AUC:** 0.8335\n"
-        f"- **F1:** 0.7780\n"
-        f"- **Accuracy:** 0.7678\n"
-        f"- **Precision:** 0.7885\n"
-        f"- **Recall:** 0.7695\n"
-        f"- **Training time (s):** 0.95\n"
+        f"- **Selected model:** {display_names[best_name][0]} (`{best_name}`)\n"
+        f"- **ROC AUC:** {best_metrics['roc_auc']:.4f}\n"
+        f"- **F1:** {best_metrics['f1']:.4f}\n"
+        f"- **Accuracy:** {best_metrics['accuracy']:.4f}\n"
+        f"- **Precision:** {best_metrics['precision']:.4f}\n"
+        f"- **Recall:** {best_metrics['recall']:.4f}\n"
+        f"- **Training time (s):** {display_names[best_name][1]:.2f}\n"
     )
     (REPORTS_MODEL_EVAL_DIR / "best_model_report.md").write_text(report, encoding="utf-8")
 

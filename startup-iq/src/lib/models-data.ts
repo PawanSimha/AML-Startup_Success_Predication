@@ -23,7 +23,7 @@ export const ALL_MODELS: ModelInfo[] = [
     name: "xgboost",
     display: "XGBoost",
     tuned: false,
-    metrics: { roc_auc: 0.8335, f1: 0.778, accuracy: 0.7678 },
+    metrics: { roc_auc: 0.8146, f1: 0.764, accuracy: 0.7405 },
     training_time: 0.95,
   },
   {
@@ -39,13 +39,6 @@ export const ALL_MODELS: ModelInfo[] = [
     tuned: false,
     metrics: { roc_auc: 0.8137, f1: 0.7545, accuracy: 0.7368 },
     training_time: 0.41,
-  },
-  {
-    name: "xgboost_untuned",
-    display: "XGBoost (Untuned)",
-    tuned: false,
-    metrics: { roc_auc: 0.8146, f1: 0.764, accuracy: 0.7405 },
-    training_time: 0.95,
   },
   {
     name: "logistic_regression",
@@ -71,7 +64,7 @@ export const ALL_MODELS: ModelInfo[] = [
 ];
 
 export const BEST_MODEL_NAME = "xgboost";
-export const BEST_METRICS = { roc_auc: 0.8335, f1: 0.778, accuracy: 0.7678 };
+export const BEST_METRICS = { roc_auc: 0.8146, f1: 0.764, accuracy: 0.7405 };
 export const DEFAULT_DATASET_VERSION = "featured_startups.csv";
 export const DEFAULT_MODEL_VERSION = "0.1.0";
 export const DEFAULT_TRAINING_DATE = "2026-07-10";

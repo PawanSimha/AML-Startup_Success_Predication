@@ -119,7 +119,7 @@ class APIConfig:
     """Configuration for the FastAPI service."""
 
     host: str = "0.0.0.0"
-    port: int = 8000
+    port: int = 5001
     reload: bool = True
 
 

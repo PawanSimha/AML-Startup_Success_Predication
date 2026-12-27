@@ -29,11 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def run_training(model: str | None) -> int:
-    """Run ``train.py`` using the project virtual environment interpreter."""
-    cmd = [sys.executable, str(PROJECT_ROOT / "train.py")]
-    if model:
-        cmd += ["--model", model]
+def run_training() -> int:
+    """Run ``scripts/run_training.py`` using the current interpreter."""
+    cmd = [sys.executable, str(PROJECT_ROOT / "scripts" / "run_training.py")]
     return subprocess.call(cmd)
 
 
@@ -57,15 +55,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Project task runner.")
     sub = parser.add_subparsers(dest="command", required=True)
     tr = sub.add_parser("train", help="Run training pipeline")
-    tr.add_argument("--model", default=None)
     ap = sub.add_parser("api", help="Serve the FastAPI app")
     ap.add_argument("--host", default="0.0.0.0")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--port", type=int, default=5001)
     ap.add_argument("--no-reload", dest="reload", action="store_false")
     args = parser.parse_args()
 
     if args.command == "train":
-        raise SystemExit(run_training(args.model))
+        raise SystemExit(run_training())
     if args.command == "api":
         raise SystemExit(run_api(args.host, args.port, args.reload))
 

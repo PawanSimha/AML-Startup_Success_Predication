@@ -13,7 +13,7 @@
 
 ## Executive Summary
 
-StartupIQ is an advanced, production-grade machine learning system that replaces intuition-based decision making with transparent, model-driven intelligence. It benchmarks 6 model families, tunes top candidates with Optuna over 5-fold stratified cross-validation, and selects a tuned **XGBoost classifier** (ROC-AUC 0.8335, 76.78% accuracy) trained on 13K+ historical startup outcomes. Combined with **SHAP explainability**, MLflow tracking, and a versioned model registry, the system produces per-startup intelligence reports including health scores, risk scores, industry benchmarks, and actionable recommendations - all served through a production-grade REST API and a polished Next.js dashboard.
+StartupIQ is an advanced, production-grade machine learning system that replaces intuition-based decision making with transparent, model-driven intelligence. It benchmarks 6 model families, exposes Optuna HPO over 5-fold stratified cross-validation (with a documented SVM/RF tuning experiment), and serves an **XGBoost classifier** (ROC-AUC 0.8146, 74.05% accuracy) trained on 13K+ historical startup outcomes; the deployed `best_model` artifact is the baseline XGBoost model. Combined with **SHAP explainability**, MLflow tracking, and a versioned model registry, the system produces per-startup intelligence reports including health scores, risk scores, industry benchmarks, and actionable recommendations - all served through a production-grade REST API and a polished Next.js dashboard.
 
 We are building this because startup investors and founders lack an accessible, explainable tool that quantifies venture viability with transparent reasoning.
 
@@ -77,10 +77,10 @@ StartupIQ solves this by delivering **explainable, probabilistic assessments** g
 | **Result Dashboard** | 8-section "AI consultant report": Prediction Hero (verdict + probability), Executive Summary narrative, Business Health KPI gauges, Key Metrics grid, SHAP Explainability panel, Opportunities & Risks, Recommendations, Report Actions | `startup-iq/src/components/dashboard/ResultDashboard.tsx`, `startup-iq/src/components/dashboard/result/` (9 components) |
 | **Prediction History** | Zustand + `localStorage` persist, max 100 records, permalink at `/dashboard/[id]` | `startup-iq/src/stores/history-store.ts` |
 | **Multi-Model Benchmark & HPO** | 6 model families benchmarked; top candidates tuned with Optuna (RandomizedSearchCV fallback) over 5-fold stratified CV; MLflow experiment tracking | `src/models/trainer.py`, `src/models/hpo.py`, `src/pipelines/training_pipeline.py`, `src/pipelines/mlflow_utils.py` |
-| **Feature Engineering & Selection** | 9 engineered date/funding features + 5 selection techniques (correlation, variance, mutual information, RFE, tree importance) combined by majority vote into 15 model inputs | `src/features/builder.py`, `src/features/selection.py` |
-| **Model Comparison** | 6 baseline models + 2 tuned, ROC-AUC/F1/Accuracy comparison table, grouped bar chart, and training/evaluation protocol panel | `src/models/registry.py`, `startup-iq/src/components/model/`, `startup-iq/src/app/model/page.tsx` |
+| **Feature Engineering & Selection** | 9 engineered date/funding features + 5 selection techniques (correlation, variance, mutual information, RFE, tree importance) combined by majority vote into 14 selected features + `funding_stage` = 15 model inputs | `src/features/builder.py`, `src/features/selection.py` |
+| **Model Comparison** | 6 baseline models with ROC-AUC/F1/Accuracy comparison table, grouped bar chart, and training/evaluation protocol panel; SVM/RF tuning results at `/tuning-history` | `src/models/registry.py`, `startup-iq/src/components/model/`, `startup-iq/src/app/model/page.tsx`, `startup-iq/src/app/tuning-history/page.tsx` |
 | **Structured Logging** | Request ID tracing, method/path/status/latency structured JSON logging | `src/middleware.py`, `src/logging_config.py` |
-| **CORS** | Pre-configured for `localhost:3000` and `startupiq.vercel.app` | `src/api/app.py` |
+| **CORS** | Pre-configured for `http://localhost:5000`, `http://127.0.0.1:5000` and `startupiq.vercel.app` | `src/api/app.py` |
 
 ### P1 - Should Have (Shipped)
 
@@ -114,16 +114,16 @@ StartupIQ solves this by delivering **explainable, probabilistic assessments** g
 
 | Constraint | Specification | Source |
 |------------|---------------|--------|
-| **Algorithm** | XGBoost (tuned), 15 selected features | `src/models/registry.py`, `artifacts/feature_metadata.json` |
-| **Minimum ROC-AUC** | ≥ 0.83 (current best: 0.8335) | `reports/model_evaluation/best_model_report.md` |
-| **Minimum Accuracy** | ≥ 76% (current best: 76.78%) | `reports/model_evaluation/best_model_report.md` |
+| **Algorithm** | XGBoost (baseline artifact deployed as `best_model`), 15 model inputs (14 selected + `funding_stage`) | `src/models/registry.py`, `artifacts/feature_metadata.json` |
+| **Recorded ROC-AUC** | 0.8146 (deployed XGBoost baseline, `model_comparison.csv`) | `reports/model_evaluation/model_comparison.csv`, `reports/model_evaluation/best_model_report.md` |
+| **Recorded Accuracy** | 74.05% (deployed XGBoost baseline) | `reports/model_evaluation/model_comparison.csv`, `reports/model_evaluation/best_model_report.md` |
 | **Feature Engineering** | 9 derived features from date/funding fields | `src/features/builder.py` |
 | **Feature Selection** | 5 techniques - correlation, variance threshold, mutual information, RFE (LR), tree importance (RF) - majority vote | `src/features/selection.py` |
 | **SHAP Explainer** | Auto-selects TreeExplainer / LinearExplainer / KernelExplainer based on model type | `src/explainability/shap_explainer.py` |
 | **Training Data** | 13,334 rows (post-cleaning, operating rows dropped), ~53% success rate | `datasets/processed/` |
 | **Hyperparameter Optimization** | Optuna (preferred) with RandomizedSearchCV fallback | `src/models/hpo.py` |
 | **Validation Strategy** | Stratified holdout split + 5-fold stratified cross-validation (seed 42) | `configs/config.yaml`, `src/data/split.py`, `src/models/hpo.py` |
-| **Experiment Tracking** | MLflow (14 runs) + filesystem model registry | `src/pipelines/mlflow_utils.py`, `src/models/registry.py` |
+| **Experiment Tracking** | MLflow (configured; `mlruns/` is gitignored output) + filesystem model registry | `src/pipelines/mlflow_utils.py`, `src/models/registry.py` |
 
 ### Input Validation Constraints
 
@@ -142,7 +142,7 @@ StartupIQ solves this by delivering **explainable, probabilistic assessments** g
 |------------|---------------|--------|
 | **Python Version** | 3.11 only | `pyproject.toml` |
 | **Container Base** | `python:3.11-slim` | `Dockerfile` |
-| **CORS Origins** | `http://localhost:3000`, `https://startupiq.vercel.app` (configurable via `CORS_ORIGINS`) | `src/api/app.py` |
+| **CORS Origins** | `http://localhost:5000`, `http://127.0.0.1:5000`, `https://startupiq.vercel.app` (configurable via `CORS_ORIGINS`) | `src/api/app.py` |
 | **Error Format** | RFC 7807 `application/problem+json` | `src/exceptions.py` |
 | **Logging** | Structured JSON (toggle via `STRUCTURED=true`) + RotatingFileHandler | `src/logging_config.py` |
 | **Frontend Build** | Node.js 20+, Next.js 16 Turbopack | `startup-iq/package.json` |

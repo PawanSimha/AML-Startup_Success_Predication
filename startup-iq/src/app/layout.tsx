@@ -17,7 +17,6 @@
  */
 
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Geist_Mono, Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -40,7 +39,7 @@ const jsonLd = {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description:
-        "Advanced machine learning system for explainable startup success prediction. Tuned XGBoost (0.8335 ROC-AUC), Optuna HPO, 5-fold cross-validation, MLflow tracking, and SHAP feature attribution.",
+        "Advanced machine learning system for explainable startup success prediction. XGBoost (0.8146 ROC-AUC), Optuna HPO, 5-fold cross-validation, MLflow tracking, and SHAP feature attribution.",
       url: "https://startupiq.vercel.app",
       author: {
         "@type": "Person",
@@ -111,7 +110,7 @@ export const metadata: Metadata = {
     template: "%s | StartupIQ",
   },
   description:
-    "Advanced machine learning system for explainable startup success prediction. Tuned XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution for transparent, actionable intelligence.",
+    "Advanced machine learning system for explainable startup success prediction. XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution for transparent, actionable intelligence.",
   keywords: [
     "startup",
     "prediction",
@@ -149,7 +148,7 @@ export const metadata: Metadata = {
     siteName: "StartupIQ",
     title: "StartupIQ - Advanced ML Startup Success Prediction",
     description:
-      "Advanced machine learning system for explainable startup success prediction. Tuned XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution.",
+      "Advanced machine learning system for explainable startup success prediction. XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution.",
     images: [
       {
         url: "/images/StartupIQ-Light.webp",
@@ -163,7 +162,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "StartupIQ - Advanced ML Startup Success Prediction",
     description:
-      "Advanced machine learning system for explainable startup success prediction. Tuned XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution.",
+      "Advanced machine learning system for explainable startup success prediction. XGBoost, Optuna HPO, 5-fold CV, MLflow, and SHAP feature attribution.",
     images: ["/images/StartupIQ-Light.webp"],
     creator: "@PawanSimha",
   },
@@ -192,9 +191,12 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Script id="theme-init" strategy="beforeInteractive">
-          {`try{let t=localStorage.getItem("startupiq-theme");if(!t)t=window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");let f=document.querySelector('link[rel="icon"]');if(f)f.href=t==="dark"?"/images/StartupIQ-Dark.ico":"/images/StartupIQ-Light.ico"}catch(e){}`}
-        </Script>
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `try{let t=localStorage.getItem("startupiq-theme");if(!t)t=window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";if(t==="dark")document.documentElement.classList.add("dark");let f=document.querySelector('link[rel="icon"]');if(f)f.href=t==="dark"?"/images/StartupIQ-Dark.ico":"/images/StartupIQ-Light.ico"}catch(e){}`,
+          }}
+        />
         <TooltipProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
