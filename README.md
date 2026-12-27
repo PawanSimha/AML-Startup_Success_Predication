@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://github.com/PawanSimha/StartupIQ-Startup_Success_Prediction_System/raw/main/startup-iq/public/images/StartupIQ-Dark.webp" alt="StartupIQ Logo" width="80"/>
+  <img src="https://github.com/PawanSimha/AML-Startup_Success_Predication/raw/main/startup-iq/public/images/StartupIQ-Dark.webp" alt="StartupIQ Logo" width="80"/>
 
   <h1 align="center">StartupIQ</h1>
 
@@ -23,7 +23,7 @@
 ---
 
 <p align="center">
-  <img src="https://github.com/PawanSimha/StartupIQ-Startup_Success_Prediction_System/raw/main/startup-iq/public/images/ReadMe.webp" alt="StartupIQ Dashboard" width="100%" style="border-radius: 12px; max-width: 900px;"/>
+  <img src="https://github.com/PawanSimha/AML-Startup_Success_Predication/raw/main/startup-iq/public/images/ReadMe.webp" alt="StartupIQ Dashboard" width="100%" style="border-radius: 12px; max-width: 900px;"/>
 </p>
 
 ---

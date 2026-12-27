@@ -5,7 +5,7 @@
 | **Product Name** | StartupIQ |
 | **Version** | 0.1.0 |
 | **Status** | Production Ready |
-| **Repository** | [github.com/PawanSimha/StartupIQ-Startup_Success_Prediction_System](https://github.com/PawanSimha/StartupIQ-Startup_Success_Prediction_System) |
+| **Repository** | [github.com/PawanSimha/AML-Startup_Success_Predication](https://github.com/PawanSimha/AML-Startup_Success_Predication) |
 | **Owner** | Pawan Simha R |
 | **Last Updated** | 2026-08-02 |
 
